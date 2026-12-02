@@ -4,6 +4,10 @@ from pathlib import Path
 
 import duckdb
 
+import subprocess
+
+import sys
+
 
 STAPPLY_PARQUET = "https://storage.stapply.ai/jobs/v1/all.parquet"
 DATABASE_PATH = Path(__file__).resolve().parents[1] / "data" / "jobs.duckdb"
@@ -107,6 +111,17 @@ def load_jobs(source: str | Path = STAPPLY_PARQUET, database: Path = DATABASE_PA
         return count
 
 
+#if __name__ == "__main__":
+#    count = load_jobs()
+#    print(f"Inserted or updated {count} postings in the jobs table in {DATABASE_PATH}")
+
 if __name__ == "__main__":
     count = load_jobs()
-    print(f"Inserted or updated {count} postings in the jobs table in {DATABASE_PATH}")
+
+    test_script = Path(__file__).resolve().parents[1] / "tests" / "test_jobs_db.py"
+    result = subprocess.run([sys.executable, str(test_script)])
+
+    if result.returncode != 0:
+        raise SystemExit(result.returncode)
+
+    print(f"Inserted or updated {count} postings in {DATABASE_PATH}. Database checks passed.")
